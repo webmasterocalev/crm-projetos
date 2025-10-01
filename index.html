@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Woca - Gestão de Projetos</title>
+    <!-- Incluindo o Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos customizados para a barra de rolagem e modais */
+        ::-webkit-scrollbar {
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+        /* Transição suave para os modais */
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <div class="min-h-screen p-6">
+        <!-- Cabeçalho -->
+        <header class="flex justify-between items-center mb-6">
+            <div class="flex items-center space-x-4">
+                <h1 class="text-2xl font-bold text-gray-800">Gestão de Projetos</h1>
+                <!-- Filtros (apenas visual) -->
+                <select class="w-40 p-2 border rounded-md bg-white">
+                    <option value="all">Todos</option>
+                    <option value="today">Hoje</option>
+                    <option value="week">Esta Semana</option>
+                    <option value="month">Este Mês</option>
+                </select>
+                <select class="w-40 p-2 border rounded-md bg-white">
+                    <option value="active">Projetos Ativos</option>
+                    <option value="postponed">Projetos Adiados</option>
+                    <option value="finished">Projetos Finalizados</option>
+                </select>
+            </div>
+            <button id="openNewProjectModalBtn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 mr-2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                Novo Projeto
+            </button>
+        </header>
+
+        <!-- Estatísticas do Dashboard -->
+        <section id="dashboard-stats" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+            <!-- Os cards de estatísticas serão inseridos aqui pelo JavaScript -->
+        </section>
+
+        <!-- Colunas de Projetos (Kanban) -->
+        <main class="flex space-x-4 overflow-x-auto pb-4">
+            <!-- As colunas e os cards de projetos serão inseridos aqui pelo JavaScript -->
+        </main>
+    </div>
+
+    <!-- Modal: Detalhes do Projeto -->
+    <div id="projectDetailsModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center invisible opacity-0">
+        <div id="projectDetailsModalContent" class="modal-content bg-white rounded-lg shadow-xl w-full max-w-2xl transform scale-95">
+            <!-- O conteúdo do modal de detalhes será inserido aqui -->
+        </div>
+    </div>
+
+    <!-- Modal: Novo Projeto -->
+    <div id="newProjectModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center invisible opacity-0">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-lg p-6 transform scale-95">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Criar Novo Projeto</h2>
+                <button id="closeNewProjectModalBtn" class="text-gray-500 hover:text-gray-800">&times;</button>
+            </div>
+            <!-- Formulário de novo projeto -->
+            <form class="space-y-4">
+                 <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium">Nome do Cliente</label>
+                        <input type="text" class="w-full p-2 border rounded-md" />
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium">Tipo de Projeto</label>
+                        <select class="w-full p-2 border rounded-md bg-white">
+                            <option>Residencial</option>
+                            <option>Comercial</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium">Telefone</label>
+                        <input type="tel" class="w-full p-2 border rounded-md" />
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium">E-mail</label>
+                        <input type="email" class="w-full p-2 border rounded-md" />
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-medium">Endereço</label>
+                    <input type="text" class="w-full p-2 border rounded-md" />
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium">Valor do Projeto</label>
+                        <input type="number" class="w-full p-2 border rounded-md" />
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium">Data Prevista</label>
+                        <input type="date" class="w-full p-2 border rounded-md" />
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-2 pt-4">
+                    <button type="button" class="px-4 py-2 bg-gray-200 rounded-md" id="cancelNewProjectBtn">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md">Criar Projeto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // --- DADOS E ESTADO DA APLICAÇÃO ---
+        const projectsData = {
+            new: [
+                { id: "P001", name: "Reforma Apartamento Silva", type: "residential", clientPhone: "(11) 98765-4321", clientEmail: "silva@email.com", address: "Rua das Flores, 123 - São Paulo", value: 5800, date: "05/12/2024", projectUrl: "#" },
+                { id: "P002", name: "Instalação Loja Centro", type: "commercial", clientPhone: "(11) 98765-4322", clientEmail: "loja@email.com", address: "Av. Paulista, 1000 - São Paulo", value: 12000, date: "07/12/2024", projectUrl: "#" }
+            ],
+            inProgress: [
+                { id: "P003", name: "Casa Praia Santos", type: "residential", clientPhone: "(11) 98765-4323", clientEmail: "santos@email.com", address: "Av. da Praia, 500 - Santos", value: 8500, date: "10/12/2024", projectUrl: "#" }
+            ],
+            sentToClient: [
+                { id: "P004", name: "Escritório Tech", type: "commercial", clientPhone: "(11) 98765-4324", clientEmail: "tech@email.com", address: "Rua da Tecnologia, 200 - São Paulo", value: 15000, date: "12/12/2024", projectUrl: "#" }
+            ],
+            approved: [
+                { id: "P005", name: "Residência Gardens", type: "residential", clientPhone: "(11) 98765-4325", clientEmail: "gardens@email.com", address: "Rua dos Jardins, 800 - São Paulo", value: 7500, date: "15/12/2024", projectUrl: "#" }
+            ]
+        };
+
+        const dashboardStatsData = [
+            { label: 'Total de Projetos', value: '12' },
+            { label: 'Em Desenvolvimento', value: '4' },
+            { label: 'Enviados ao Cliente', value: '3' },
+            { label: 'Aprovados', value: '2' },
+            { label: 'Receita Finalizada', value: 'R$ 15.400', color: 'text-green-600' },
+            { label: 'Receita Pendente', value: 'R$ 22.800', color: 'text-blue-600' },
+        ];
+        
+        // --- ÍCONES SVG (Substituindo a biblioteca lucide-react) ---
+        const icons = {
+            list: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 mr-2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>',
+            clock: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 mr-2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+            fileCheck: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 mr-2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="m9 15 2 2 4-4"></path></svg>',
+            checkCircle: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 mr-2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+            home: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-1"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>',
+            building: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-1"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>',
+            phone: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>',
+            mail: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>',
+            dollar: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>',
+            mapPin: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>',
+            calendar: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+            externalLink: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>',
+        };
+
+        // --- FUNÇÕES DE RENDERIZAÇÃO (Criar o HTML dinamicamente) ---
+
+        // Formata um número para moeda BRL
+        const formatCurrency = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        // Cria o HTML para um card de projeto
+        const createProjectCard = (project) => {
+            const typeIcon = project.type === 'residential' ? icons.home : icons.building;
+            const typeText = project.type === 'residential' ? 'Residencial' : 'Comercial';
+
+            return `
+                <div class="w-full mb-4 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer rounded-lg border" data-project-id="${project.id}" data-status="${project.status}">
+                    <div class="p-4">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-lg font-semibold text-gray-800">${project.name}</h3>
+                            <!-- O menu de opções pode ser adicionado aqui se necessário -->
+                        </div>
+                        <div class="flex items-center space-x-2 text-sm text-gray-600 mt-1">
+                            <div class="flex items-center">${typeIcon} ${typeText}</div>
+                            <span>•</span>
+                            <span>ID: ${project.id}</span>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-0">
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center text-gray-600">${icons.phone} ${project.clientPhone}</div>
+                            <div class="flex items-center text-gray-600">${icons.mail} ${project.clientEmail}</div>
+                            <div class="flex items-center text-gray-600">${icons.dollar} ${formatCurrency(project.value)}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        // Cria o HTML para uma coluna (lista de projetos)
+        const createProjectList = (title, icon, projects, color) => {
+            return `
+                <div class="w-80 flex-shrink-0">
+                    <div class="bg-gray-100 rounded-lg p-4 h-full">
+                        <div class="flex items-center mb-4">
+                            <span class="${color}">${icon}</span>
+                            <h2 class="font-semibold">${title}</h2>
+                            <span class="ml-2 bg-gray-200 px-2 py-1 rounded-full text-sm">${projects.length}</span>
+                        </div>
+                        <div class="space-y-4">
+                            ${projects.map(p => createProjectCard({...p, status: title.toLowerCase().replace(' ', '-')})).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        // Renderiza o conteúdo do modal de detalhes
+        const renderDetailsModal = (project) => {
+            const typeIcon = project.type === 'residential' ? icons.home : icons.building;
+            const typeText = project.type === 'residential' ? 'Residencial' : 'Comercial';
+            
+            document.getElementById('projectDetailsModalContent').innerHTML = `
+                <div class="p-6">
+                    <div class="flex justify-between items-center pb-4 border-b">
+                        <h2 class="text-xl font-bold">${project.name}</h2>
+                        <span class="text-sm text-gray-500">ID: ${project.id}</span>
+                        <button id="closeDetailsModalBtn" class="text-2xl text-gray-500 hover:text-gray-800">&times;</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 py-6">
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="font-medium mb-2">Dados do Cliente</h3>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex items-center text-gray-600">${icons.phone} ${project.clientPhone}</div>
+                                    <div class="flex items-center text-gray-600">${icons.mail} ${project.clientEmail}</div>
+                                    <div class="flex items-center text-gray-600">${icons.mapPin} ${project.address}</div>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-medium mb-2">Informações do Projeto</h3>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex items-center text-gray-600">${typeIcon} ${typeText}</div>
+                                    <div class="flex items-center text-gray-600">${icons.dollar} ${formatCurrency(project.value)}</div>
+                                    <div class="flex items-center text-gray-600">${icons.calendar} Data de Pagamento: ${project.date}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <button onclick="window.open('${project.projectUrl}', '_blank')" class="w-full bg-blue-600 text-white py-2 rounded-lg flex items-center justify-center">${icons.externalLink} Abrir Projeto</button>
+                            <button class="w-full bg-white border border-gray-300 py-2 rounded-lg">Gerar Orçamento</button>
+                            <button class="w-full bg-white border border-gray-300 py-2 rounded-lg">Enviar ao Cliente</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            // Adiciona o event listener para o novo botão de fechar
+            document.getElementById('closeDetailsModalBtn').addEventListener('click', closeDetailsModal);
+        };
+        
+        // Renderiza os cards de estatísticas
+        const renderDashboardStats = () => {
+            const container = document.getElementById('dashboard-stats');
+            container.innerHTML = dashboardStatsData.map(stat => `
+                <div class="bg-white rounded-lg shadow-sm p-4 border">
+                    <div class="text-sm font-medium text-gray-500">${stat.label}</div>
+                    <div class="text-2xl font-bold ${stat.color || ''}">${stat.value}</div>
+                </div>
+            `).join('');
+        };
+        
+        // Função principal que renderiza toda a UI
+        const renderUI = () => {
+            const mainContainer = document.querySelector('main');
+            mainContainer.innerHTML = `
+                ${createProjectList('Novos Projetos', icons.list, projectsData.new, 'text-blue-500')}
+                ${createProjectList('Em Desenvolvimento', icons.clock, projectsData.inProgress, 'text-yellow-500')}
+                ${createProjectList('Enviado ao Cliente', icons.fileCheck, projectsData.sentToClient, 'text-purple-500')}
+                ${createProjectList('Aprovados', icons.checkCircle, projectsData.approved, 'text-green-500')}
+            `;
+
+            // Adiciona os event listeners aos cards de projeto recém-criados
+            document.querySelectorAll('[data-project-id]').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const projectId = e.currentTarget.dataset.projectId;
+                    const statusKey = e.currentTarget.dataset.status.replace('-', ''); // Simplifica a chave
+                    
+                    // Encontra o projeto em qualquer uma das listas
+                    let project;
+                    for (const key in projectsData) {
+                        project = projectsData[key].find(p => p.id === projectId);
+                        if (project) break;
+                    }
+
+                    if (project) {
+                        openDetailsModal(project);
+                    }
+                });
+            });
+        };
+
+        // --- LÓGICA DE INTERAÇÃO (Modais e Eventos) ---
+        const detailsModal = document.getElementById('projectDetailsModal');
+        const newProjectModal = document.getElementById('newProjectModal');
+
+        // Funções para abrir e fechar o modal de detalhes
+        const openDetailsModal = (project) => {
+            renderDetailsModal(project);
+            detailsModal.classList.remove('invisible', 'opacity-0');
+            detailsModal.querySelector('.modal-content').classList.remove('scale-95');
+        };
+        const closeDetailsModal = () => {
+            detailsModal.classList.add('invisible', 'opacity-0');
+            detailsModal.querySelector('.modal-content').classList.add('scale-95');
+        };
+
+        // Funções para abrir e fechar o modal de novo projeto
+        const openNewProjectModal = () => {
+            newProjectModal.classList.remove('invisible', 'opacity-0');
+            newProjectModal.querySelector('.modal-content').classList.remove('scale-95');
+        };
+        const closeNewProjectModal = () => {
+            newProjectModal.classList.add('invisible', 'opacity-0');
+            newProjectModal.querySelector('.modal-content').classList.add('scale-95');
+        };
+
+        // --- EVENT LISTENERS ---
+        // Abrir modal de novo projeto
+        document.getElementById('openNewProjectModalBtn').addEventListener('click', openNewProjectModal);
+
+        // Fechar modais
+        document.getElementById('closeNewProjectModalBtn').addEventListener('click', closeNewProjectModal);
+        document.getElementById('cancelNewProjectBtn').addEventListener('click', closeNewProjectModal);
+        
+        // Fechar modal ao clicar fora do conteúdo
+        detailsModal.addEventListener('click', (e) => {
+            if (e.target === detailsModal) closeDetailsModal();
+        });
+        newProjectModal.addEventListener('click', (e) => {
+            if (e.target === newProjectModal) closeNewProjectModal();
+        });
+        
+        // --- INICIALIZAÇÃO DA APLICAÇÃO ---
+        // Renderiza tudo quando a página carrega
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDashboardStats();
+            renderUI();
+        });
+
+    </script>
+
+</body>
+</html>
